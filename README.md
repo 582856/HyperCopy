@@ -13,6 +13,8 @@
 [![Shizuku](https://img.shields.io/badge/Support-Shizuku-2196F3?style=flat-square)](https://shizuku.rikka.app/)
 [![Build](https://img.shields.io/badge/Build-Kotlin%20%2B%20Compose-7F52FF?style=flat-square&logo=kotlin)](https://kotlinlang.org)
 
+**[English](README_EN.md)** | **简体中文**
+
 </div>
 
 ---
