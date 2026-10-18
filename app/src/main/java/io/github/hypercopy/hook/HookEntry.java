@@ -51,8 +51,6 @@ public class HookEntry extends XposedModule {
     private static final long CLEAR_RECEIVER_RETRY_DELAY_MILLIS = 1000L;
     private static final String AICR_PACKAGE = "com.xiaomi.aicr";
     private static final String AICR_PROCESS = "com.xiaomi.aicr:cognitionService";
-    private static final String AICR_BUBBLE_MANAGER = "rm0";
-    private static final String AICR_CLICK_RECORDER = "ig8";
     private static final String AICR_BUBBLE_CONTAINER =
         "com.xiaomi.ai.bubble.core.bubbleview.view.BubbleContainerView";
     private static final String AICR_CUE_DATA = "com.xiaomi.ai.bubble.core.model.CueData";
@@ -73,6 +71,7 @@ public class HookEntry extends XposedModule {
     private boolean aicrHooksInstalled = false;
     private Context aicrContext;
     private volatile Object aicrBubbleManager;
+    private AicrBubbleTargets aicrTargets;
     private Typeface systemThemeTypeface;
     private volatile String lastAicrClipboardText = "";
     private volatile String suppressedAicrClipboardText = "";
@@ -136,6 +135,10 @@ public class HookEntry extends XposedModule {
     private void installAicrHooks() {
         if (aicrHooksInstalled || aicrContext == null) return;
         try {
+            aicrTargets = AicrBubbleTargets.find(aicrContext);
+            logDebug("AICR bubble methods: show=" + aicrTargets.show
+                + ", click=" + aicrTargets.click + ", add=" + aicrTargets.addCues
+                + ", record=" + aicrTargets.recordClick);
             Method getPrimaryClip = ClipboardManager.class.getDeclaredMethod("getPrimaryClip");
             getPrimaryClip.setAccessible(true);
             hook(getPrimaryClip).setId("hypercopy_aicr_get_primary_clip").intercept(chain -> {
@@ -161,38 +164,26 @@ public class HookEntry extends XposedModule {
                 return result;
             });
 
-            Class<?> bubbleManagerClass = Class.forName(AICR_BUBBLE_MANAGER, false, aicrContext.getClassLoader());
+            Class<?> bubbleManagerClass = aicrTargets.show.getDeclaringClass();
             installAicrBubbleManagerHook(bubbleManagerClass);
             ensureAicrBubbleManager(bubbleManagerClass);
-            int bubbleHookCount = 0;
-            for (Method method : bubbleManagerClass.getDeclaredMethods()) {
-                Class<?>[] parameterTypes = method.getParameterTypes();
-                if ("g".equals(method.getName()) && parameterTypes.length == 2
-                    && List.class.isAssignableFrom(parameterTypes[0])) {
-                    method.setAccessible(true);
-                    hook(method).setId("hypercopy_aicr_bubble_show").intercept(chain -> {
-                        Object[] args = chain.getArgs().toArray();
-                        args[0] = suppressNativeAicrCopyCues(args[0]);
-                        AicrBrowserHooks.updateCopyCues(this, aicrContext, args[0]);
-                        trackAicrCopyCuePositions(args[0]);
-                        return chain.proceed(args);
-                    });
-                    bubbleHookCount++;
-                } else if ("b".equals(method.getName()) && parameterTypes.length == 1
-                    && parameterTypes[0] == String.class) {
-                    method.setAccessible(true);
-                    hook(method).setId("hypercopy_aicr_bubble_click").intercept(chain -> {
-                        Object cueId = chain.getArg(0);
-                        if (cueId instanceof String && launchAicrTarget((String) cueId)) return null;
-                        return chain.proceed();
-                    });
-                    bubbleHookCount++;
-                }
-            }
+            aicrTargets.show.setAccessible(true);
+            hook(aicrTargets.show).setId("hypercopy_aicr_bubble_show").intercept(chain -> {
+                Object[] args = chain.getArgs().toArray();
+                args[0] = suppressNativeAicrCopyCues(args[0]);
+                AicrBrowserHooks.updateCopyCues(this, aicrContext, args[0]);
+                trackAicrCopyCuePositions(args[0]);
+                return chain.proceed(args);
+            });
+            aicrTargets.click.setAccessible(true);
+            hook(aicrTargets.click).setId("hypercopy_aicr_bubble_click").intercept(chain -> {
+                Object cueId = chain.getArg(0);
+                if (cueId instanceof String && launchAicrTarget((String) cueId)) return null;
+                return chain.proceed();
+            });
             int positionHookCount = installAicrPositionHooks(aicrContext.getClassLoader());
-            aicrHooksInstalled = bubbleHookCount == 2;
-            logDebug("AICR clipboard and bubble hooks installed: " + bubbleHookCount
-                + ", position hooks: " + positionHookCount);
+            aicrHooksInstalled = true;
+            logDebug("AICR clipboard and bubble hooks installed: 2, position hooks: " + positionHookCount);
         } catch (Throwable throwable) {
             logError("Failed to hook AICR clipboard actions", throwable);
         }
@@ -231,25 +222,17 @@ public class HookEntry extends XposedModule {
     }
 
     private int installAicrPositionHooks(ClassLoader classLoader) throws Exception {
-        int hookCount = 0;
-        Class<?> clickRecorderClass = Class.forName(AICR_CLICK_RECORDER, false, classLoader);
-        for (Method method : clickRecorderClass.getDeclaredMethods()) {
-            Class<?>[] parameterTypes = method.getParameterTypes();
-            if (!"J".equals(method.getName()) || parameterTypes.length != 2
-                || parameterTypes[0] != String.class
-                || !MotionEvent.class.isAssignableFrom(parameterTypes[1])) continue;
-            method.setAccessible(true);
-            hook(method).setId("hypercopy_aicr_click_position").intercept(chain -> {
-                Object motion = chain.getArg(0);
-                Object event = chain.getArg(1);
-                if ("click".equals(motion) && event instanceof MotionEvent) {
-                    pendingAicrClickY = ((MotionEvent) event).getY();
-                    pendingAicrClickAt = System.currentTimeMillis();
-                }
-                return chain.proceed();
-            });
-            hookCount++;
-        }
+        Method recordClick = aicrTargets.recordClick;
+        recordClick.setAccessible(true);
+        hook(recordClick).setId("hypercopy_aicr_click_position").intercept(chain -> {
+            Object motion = chain.getArg(0);
+            Object event = chain.getArg(1);
+            if ("click".equals(motion) && event instanceof MotionEvent) {
+                pendingAicrClickY = ((MotionEvent) event).getY();
+                pendingAicrClickAt = System.currentTimeMillis();
+            }
+            return chain.proceed();
+        });
 
         Class<?> containerClass = Class.forName(AICR_BUBBLE_CONTAINER, false, classLoader);
         Method onLayout = containerClass.getDeclaredMethod(
@@ -267,7 +250,7 @@ public class HookEntry extends XposedModule {
             updateAicrBubbleGrip(chain.getThisObject());
             return result;
         });
-        return hookCount + 1;
+        return 2;
     }
 
     private boolean handleClipboardThroughApp(ClipData clipData) {
@@ -409,7 +392,7 @@ public class HookEntry extends XposedModule {
                 aicrCopyCueIds.remove(cueId);
                 aicrCuePositions.remove(cueId);
             }, AICR_TARGET_WINDOW_MILLIS);
-            Method addCues = manager.getClass().getDeclaredMethod("l", List.class);
+            Method addCues = aicrTargets.addCues;
             addCues.setAccessible(true);
             addCues.invoke(manager, Collections.singletonList(cue));
             logDebug("injected AICR copy-direct cue: " + cueId + " -> " + target.targetPackage);
