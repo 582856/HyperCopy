@@ -1,3 +1,5 @@
+[下载最新版本](https://codeberg.org/jianchen/HyperCopy/releases/latest) · [完整更新记录](CHANGELOG.md)
+
 <div align="center">
 
 <img src="https://github.com/user-attachments/assets/3eb5e54f-0dee-4368-86fe-16bd94615f07" width="120" height="120" style="border-radius: 24px;" alt="HyperIsland Icon"/>
