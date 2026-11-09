@@ -8,7 +8,7 @@ class AicrBubbleTargets private constructor(
     @JvmField val show: Method,
     @JvmField val click: Method,
     @JvmField val addCues: Method,
-    @JvmField val recordClick: Method,
+    @JvmField val recordClick: Method?,
 ) {
     companion object {
         @JvmStatic
@@ -46,11 +46,19 @@ class AicrBubbleTargets private constructor(
                     matcher {
                         addUsingString("ScreenContentRecognition.screenRecognitionEventWatch")
                         returnType = "void"
-                        paramTypes("java.lang.String", "android.view.MotionEvent")
+                        paramTypes(null, "android.view.MotionEvent")
                     }
-                }.single().getMethodInstance(context.classLoader)
+                }.singleOrNull()?.getMethodInstance(context.classLoader)?.takeIf {
+                    val motion = it.parameterTypes[0]
+                    motion == String::class.java ||
+                        (motion.isEnum && motion.enumConstants?.any { value -> isClickMotion(value) } == true)
+                }
                 AicrBubbleTargets(show, click, addCues, recordClick)
             }
         }
+
+        @JvmStatic
+        fun isClickMotion(motion: Any?): Boolean =
+            motion == "click" || (motion is Enum<*> && motion.name == "CLICK")
     }
 }

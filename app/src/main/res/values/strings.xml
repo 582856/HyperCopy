@@ -79,9 +79,9 @@
     <string name="log_basic">基础</string>
     <string name="log_debug">调试</string>
     <string name="check_update">检查更新</string>
-    <string name="check_update_summary">通过 GitHub Release 检查最新版本</string>
+    <string name="check_update_summary">通过 Codeberg Release 检查最新版本</string>
     <string name="auto_check_update">自动检查更新</string>
-    <string name="auto_check_update_summary">启动时检查 GitHub Release 是否有新版本</string>
+    <string name="auto_check_update_summary">启动时检查 Codeberg Release 是否有新版本</string>
     <string name="hide_from_recents">从最近任务隐藏</string>
     <string name="hide_from_recents_summary">开启后应用不会显示在系统最近任务列表中</string>
     <string name="hide_desktop_icon">隐藏桌面图标</string>

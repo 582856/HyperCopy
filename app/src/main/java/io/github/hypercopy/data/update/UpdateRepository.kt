@@ -56,7 +56,7 @@ class UpdateRepository(private val context: Context) {
             connectTimeout = 8000
             readTimeout = 8000
             requestMethod = "GET"
-            setRequestProperty("Accept", "application/vnd.github+json")
+            setRequestProperty("Accept", "application/json")
             setRequestProperty("User-Agent", "HyperCopy")
         }
 
@@ -106,8 +106,8 @@ class UpdateRepository(private val context: Context) {
     }
 
     private companion object {
-        const val LATEST_RELEASE_API_URL = "https://api.github.com/repos/582856/HyperCopy/releases/latest"
-        const val RELEASES_API_URL = "https://api.github.com/repos/582856/HyperCopy/releases"
-        const val RELEASE_URL = "https://github.com/582856/HyperCopy/releases"
+        const val LATEST_RELEASE_API_URL = "https://codeberg.org/api/v1/repos/jianchen/HyperCopy/releases/latest"
+        const val RELEASES_API_URL = "https://codeberg.org/api/v1/repos/jianchen/HyperCopy/releases"
+        const val RELEASE_URL = "https://codeberg.org/jianchen/HyperCopy/releases"
     }
 }

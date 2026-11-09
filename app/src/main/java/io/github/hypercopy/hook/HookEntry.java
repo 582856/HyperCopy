@@ -222,17 +222,24 @@ public class HookEntry extends XposedModule {
     }
 
     private int installAicrPositionHooks(ClassLoader classLoader) throws Exception {
+        int hookCount = 0;
         Method recordClick = aicrTargets.recordClick;
-        recordClick.setAccessible(true);
-        hook(recordClick).setId("hypercopy_aicr_click_position").intercept(chain -> {
-            Object motion = chain.getArg(0);
-            Object event = chain.getArg(1);
-            if ("click".equals(motion) && event instanceof MotionEvent) {
-                pendingAicrClickY = ((MotionEvent) event).getY();
-                pendingAicrClickAt = System.currentTimeMillis();
-            }
-            return chain.proceed();
-        });
+        // A changed click recorder must not disable clipboard matching and cue injection.
+        if (recordClick != null) {
+            recordClick.setAccessible(true);
+            hook(recordClick).setId("hypercopy_aicr_click_position").intercept(chain -> {
+                Object motion = chain.getArg(0);
+                Object event = chain.getArg(1);
+                if (AicrBubbleTargets.isClickMotion(motion) && event instanceof MotionEvent) {
+                    pendingAicrClickY = ((MotionEvent) event).getY();
+                    pendingAicrClickAt = System.currentTimeMillis();
+                }
+                return chain.proceed();
+            });
+            hookCount++;
+        } else {
+            logWarn("AICR click recorder unavailable; copy-direct keeps its default height", null);
+        }
 
         Class<?> containerClass = Class.forName(AICR_BUBBLE_CONTAINER, false, classLoader);
         Method onLayout = containerClass.getDeclaredMethod(
@@ -250,7 +257,7 @@ public class HookEntry extends XposedModule {
             updateAicrBubbleGrip(chain.getThisObject());
             return result;
         });
-        return 2;
+        return hookCount + 1;
     }
 
     private boolean handleClipboardThroughApp(ClipData clipData) {
