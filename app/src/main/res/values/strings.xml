@@ -1,4 +1,12 @@
 <resources>
+    <string name="copy_direct_fixed_position">固定位置</string>
+    <string name="copy_direct_fixed_position_summary">开启后使用保存的左右高度，关闭后跟随最后点击的位置</string>
+    <string name="copy_direct_adjust_position">调整位置</string>
+    <string name="copy_direct_position_hint">长按拖动气泡选择位置</string>
+    <string name="copy_direct_position_overlay_hint">长按拖动气泡\n选择位置</string>
+    <string name="copy_direct_position_done">完成</string>
+    <string name="copy_direct_preview_browser">浏览器</string>
+    <string name="copy_direct_preview_open">打开%1$s</string>
     <string name="copy_direct_browser">复制直达浏览器</string>
     <string name="copy_direct_browser_summary">修改复制直达使用的浏览器</string>
     <string name="copy_direct_browser_unchanged">不修改</string>

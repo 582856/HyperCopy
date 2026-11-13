@@ -134,6 +134,7 @@ fun AppScreen(
     }
     var copyDirectBrowserPackage by remember { mutableStateOf(settingsRepository.readCopyDirectBrowser()) }
     var copyDirectAdaptiveGrip by remember { mutableStateOf(settingsRepository.readCopyDirectAdaptiveGrip()) }
+    var copyDirectPosition by remember { mutableStateOf(settingsRepository.readCopyDirectPosition()) }
     var updateDialog by remember { mutableStateOf<UpdateDialogState?>(null) }
     var checkingUpdate by remember { mutableStateOf(false) }
 
@@ -486,6 +487,11 @@ fun AppScreen(
                                 jumpNotificationMode = jumpNotificationMode,
                                 copyDirectBrowserPackage = copyDirectBrowserPackage,
                                 copyDirectAdaptiveGrip = copyDirectAdaptiveGrip,
+                                copyDirectPosition = copyDirectPosition,
+                                onCopyDirectPositionChange = {
+                                    copyDirectPosition = it
+                                    settingsRepository.persistCopyDirectPosition(it)
+                                },
                                 onCopyDirectBrowserChange = {
                                     copyDirectBrowserPackage = it
                                     settingsRepository.persistCopyDirectBrowser(it)

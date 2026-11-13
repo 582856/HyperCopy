@@ -1,4 +1,12 @@
 <resources>
+    <string name="copy_direct_fixed_position">Fixed position</string>
+    <string name="copy_direct_fixed_position_summary">Use saved left/right heights when enabled; otherwise follow the last tap</string>
+    <string name="copy_direct_adjust_position">Adjust position</string>
+    <string name="copy_direct_position_hint">Long press and drag a bubble to choose its position</string>
+    <string name="copy_direct_position_overlay_hint">Hold and drag\nChoose position</string>
+    <string name="copy_direct_position_done">Done</string>
+    <string name="copy_direct_preview_browser">Browser</string>
+    <string name="copy_direct_preview_open">Open %1$s</string>
     <string name="copy_direct_browser">Copy-direct browser</string>
     <string name="copy_direct_browser_summary">Change the browser used by copy-direct</string>
     <string name="copy_direct_browser_unchanged">Unchanged</string>

@@ -13,6 +13,9 @@ object Config {
     const val KEY_JUMP_NOTIFICATION_MODE = "jump_notification_mode"
     const val KEY_COPY_DIRECT_BROWSER = "copy_direct_browser"
     const val KEY_COPY_DIRECT_ADAPTIVE_GRIP = "copy_direct_adaptive_grip"
+    const val KEY_COPY_DIRECT_FIXED_POSITION = "copy_direct_fixed_position"
+    const val KEY_COPY_DIRECT_LEFT_POSITION = "copy_direct_left_position"
+    const val KEY_COPY_DIRECT_RIGHT_POSITION = "copy_direct_right_position"
     const val KEY_LSPOSED_JUMP_NOTIFICATION_MODE = "lsposed_jump_notification_mode"
     const val KEY_LSPOSED_MATCH_PATTERNS = "lsposed_match_patterns"
     const val KEY_MIUI_ISLAND_BYPASS_RESTRICTION = "miui_island_bypass_restriction"
@@ -73,6 +76,7 @@ object Config {
     const val DEFAULT_CLIPBOARD_MONITOR_MODE = CLIPBOARD_MONITOR_MODE_LSPOSED
     const val DEFAULT_JUMP_NOTIFICATION_MODE = JUMP_NOTIFICATION_MODE_NONE
     const val DEFAULT_COPY_DIRECT_ADAPTIVE_GRIP = false
+    const val DEFAULT_COPY_DIRECT_POSITION = 0.75f
     const val DEFAULT_MIUI_ISLAND_BYPASS_RESTRICTION = false
     const val DEFAULT_APP_LIST_WORK_MODE = APP_LIST_WORK_MODE_BLACKLIST
     const val DEFAULT_IGNORE_JUMP_APP = true
