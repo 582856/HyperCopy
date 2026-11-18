@@ -68,6 +68,7 @@ public class HookEntry extends XposedModule {
     private static boolean lastSentHandled = false;
     private boolean hooksInstalled = false;
     private boolean aicrAttachHookInstalled = false;
+    private boolean contentExtensionAttachHookInstalled = false;
     private boolean aicrHooksInstalled = false;
     private Context aicrContext;
     private volatile Object aicrBubbleManager;
@@ -104,8 +105,30 @@ public class HookEntry extends XposedModule {
 
     @Override
     public void onPackageLoaded(@NonNull PackageLoadedParam param) {
+        if ("com.miui.contentextension".equals(param.getPackageName()) && param.isFirstPackage()) {
+            installContentExtensionAttachHook();
+            return;
+        }
         if (!AICR_PACKAGE.equals(param.getPackageName()) || !param.isFirstPackage()) return;
         installAicrAttachHook();
+    }
+
+    private void installContentExtensionAttachHook() {
+        if (contentExtensionAttachHookInstalled) return;
+        try {
+            Method attach = Application.class.getDeclaredMethod("attach", Context.class);
+            attach.setAccessible(true);
+            hook(attach).setId("hypercopy_contentextension_attach").intercept(chain -> {
+                Object result = chain.proceed();
+                if (chain.getArg(0) instanceof Context) {
+                    ContentExtensionBrowserHooks.install(this, (Context) chain.getArg(0));
+                }
+                return result;
+            });
+            contentExtensionAttachHookInstalled = true;
+        } catch (Throwable throwable) {
+            logError("Failed to hook content extension Application.attach", throwable);
+        }
     }
 
     private void installAicrAttachHook() {
