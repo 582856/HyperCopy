@@ -27,6 +27,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 
 import io.github.hypercopy.Config;
+import io.github.hypercopy.data.settings.CopyDirectPosition;
 
 /** Moves only copy-direct children; the native bubble keeps its animations and click handler. */
 final class AicrBubbleGrip implements SensorEventListener,
@@ -42,7 +43,10 @@ final class AicrBubbleGrip implements SensorEventListener,
     private final Set<View> bubbles = new HashSet<>();
     private final Runnable initialSideTimeout = this::finishInitialSideWait;
     private final SharedPreferences.OnSharedPreferenceChangeListener preferenceListener = (prefs, key) -> {
-        if (key == null || Config.KEY_COPY_DIRECT_ADAPTIVE_GRIP.equals(key)) {
+        if (key == null || Config.KEY_COPY_DIRECT_ADAPTIVE_GRIP.equals(key)
+                || Config.KEY_COPY_DIRECT_FIXED_POSITION.equals(key)
+                || Config.KEY_COPY_DIRECT_LEFT_POSITION.equals(key)
+                || Config.KEY_COPY_DIRECT_RIGHT_POSITION.equals(key)) {
             mainHandler.post(this::refreshSetting);
         }
     };
@@ -53,6 +57,9 @@ final class AicrBubbleGrip implements SensorEventListener,
         }
     };
     private boolean enabled;
+    private boolean fixedPosition;
+    private float leftRatio;
+    private float rightRatio;
     private boolean listening;
     private boolean screenOn;
     private boolean receiverRegistered;
@@ -120,11 +127,18 @@ final class AicrBubbleGrip implements SensorEventListener,
         if (disposed) return;
         enabled = preferences.getBoolean(
             Config.KEY_COPY_DIRECT_ADAPTIVE_GRIP, Config.DEFAULT_COPY_DIRECT_ADAPTIVE_GRIP);
+        fixedPosition = preferences.getBoolean(Config.KEY_COPY_DIRECT_FIXED_POSITION, false);
+        leftRatio = CopyDirectPosition.normalize(preferences.getFloat(
+            Config.KEY_COPY_DIRECT_LEFT_POSITION, Config.DEFAULT_COPY_DIRECT_POSITION));
+        rightRatio = CopyDirectPosition.normalize(preferences.getFloat(
+            Config.KEY_COPY_DIRECT_RIGHT_POSITION, Config.DEFAULT_COPY_DIRECT_POSITION));
         if (!enabled) {
             left = false;
             animateTo(false);
         }
         updateListening();
+        // Let native layout restore the last-click baseline when fixed positioning is disabled.
+        container.requestLayout();
     }
 
     private boolean hasVisibleBubble() {
@@ -198,6 +212,12 @@ final class AicrBubbleGrip implements SensorEventListener,
             // entry/exit offset on the left; text, icons and Android's hit testing stay unmirrored.
             int x = horizontalPosition(left, right, leftFraction, bubble.getTranslationX());
             bubble.offsetLeftAndRight(x - bubble.getLeft());
+            if (fixedPosition) {
+                float ratio = rightRatio + (leftRatio - rightRatio) * leftFraction;
+                int y = insets.top + CopyDirectPosition.top(
+                    container.getHeight() - insets.top - insets.bottom, bubble.getHeight(), ratio);
+                bubble.offsetTopAndBottom(y - bubble.getTop());
+            }
         }
     }
 

@@ -3,5 +3,6 @@
     <string-array name="xposed_scope">
         <item>android</item>
         <item>com.xiaomi.aicr</item>
+        <item>com.miui.contentextension</item>
     </string-array>
 </resources>

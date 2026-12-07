@@ -130,6 +130,39 @@ class SettingsRepository(private val context: Context) {
         }
     }
 
+    fun readCopyDirectPosition(): CopyDirectPosition = preferences().let {
+        CopyDirectPosition(
+            enabled = it.getBoolean(Config.KEY_COPY_DIRECT_FIXED_POSITION, false),
+            leftRatio = it.getFloat(Config.KEY_COPY_DIRECT_LEFT_POSITION, Config.DEFAULT_COPY_DIRECT_POSITION),
+            rightRatio = it.getFloat(Config.KEY_COPY_DIRECT_RIGHT_POSITION, Config.DEFAULT_COPY_DIRECT_POSITION),
+        ).normalized()
+    }
+
+    fun persistCopyDirectPosition(value: CopyDirectPosition) {
+        val position = value.normalized()
+        preferences().edit(commit = true) {
+            putBoolean(Config.KEY_COPY_DIRECT_FIXED_POSITION, position.enabled)
+            putFloat(Config.KEY_COPY_DIRECT_LEFT_POSITION, position.leftRatio)
+            putFloat(Config.KEY_COPY_DIRECT_RIGHT_POSITION, position.rightRatio)
+        }
+        syncCopyDirectPositionToLsposed(value = position)
+    }
+
+    fun syncCopyDirectPositionToLsposed(
+        service: XposedService? = App.xposedService,
+        value: CopyDirectPosition = readCopyDirectPosition(),
+    ) {
+        if (service == null) return
+        val position = value.normalized()
+        runCatching {
+            service.getRemotePreferences(Config.PREFS_NAME).edit()
+                .putBoolean(Config.KEY_COPY_DIRECT_FIXED_POSITION, position.enabled)
+                .putFloat(Config.KEY_COPY_DIRECT_LEFT_POSITION, position.leftRatio)
+                .putFloat(Config.KEY_COPY_DIRECT_RIGHT_POSITION, position.rightRatio)
+                .commit()
+        }
+    }
+
     fun syncRuleMatchPatternsToLsposed(
         service: XposedService? = App.xposedService,
         patterns: Set<String> = RuleRepository(context).readRules()

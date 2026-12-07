@@ -23,6 +23,7 @@ class App : Application(), XposedServiceHelper.OnServiceListener {
         settings.syncJumpNotificationModeToLsposed()
         settings.syncCopyDirectBrowserToLsposed(service)
         settings.syncCopyDirectAdaptiveGripToLsposed(service)
+        settings.syncCopyDirectPositionToLsposed(service)
         settings.syncRuleMatchPatternsToLsposed(service)
         listeners.forEach { it(service) }
     }

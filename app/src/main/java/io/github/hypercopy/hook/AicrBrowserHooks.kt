@@ -186,7 +186,7 @@ object AicrBrowserHooks {
         }
     }
 
-    private fun selectedBrowser(module: XposedModule, context: Context): String? = runCatching {
+    internal fun selectedBrowser(module: XposedModule, context: Context): String? = runCatching {
         module.getRemotePreferences(Config.PREFS_NAME).getString(Config.KEY_COPY_DIRECT_BROWSER, "")
             ?.takeIf { it.isNotBlank() && canHandleWeb(context, it) }
     }.getOrNull()

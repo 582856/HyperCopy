@@ -512,5 +512,5 @@ private fun workModeLabel(value: String): String = stringResource(
     },
 )
 
-private const val HOME_PAGE_URL = "https://hypercopy.1812z.top/"
+private const val HOME_PAGE_URL = "https://codeberg.org/jianchen/HyperCopy"
 private const val SUPPORT_URL = "https://hypercopy.1812z.top/donors.html"

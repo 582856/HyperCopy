@@ -12,6 +12,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
@@ -27,6 +28,7 @@ import io.github.hypercopy.ui.framework.ClipboardMonitorMode
 import io.github.hypercopy.ui.framework.JumpNotificationMode
 import io.github.hypercopy.data.systemlink.AndroidUser
 import io.github.hypercopy.data.settings.CopyDirectBrowser
+import io.github.hypercopy.data.settings.CopyDirectPosition
 import io.github.hypercopy.data.settings.loadCopyDirectBrowsers
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -65,6 +67,7 @@ fun SettingsPage(
     jumpNotificationMode: JumpNotificationMode,
     copyDirectBrowserPackage: String,
     copyDirectAdaptiveGrip: Boolean,
+    copyDirectPosition: CopyDirectPosition,
     onLogLevelChange: (Int) -> Unit,
     onAutoCheckUpdateChange: (Boolean) -> Unit,
     onHideFromRecentsChange: (Boolean) -> Unit,
@@ -76,6 +79,7 @@ fun SettingsPage(
     onJumpNotificationModeChange: (JumpNotificationMode) -> Unit,
     onCopyDirectBrowserChange: (String) -> Unit,
     onCopyDirectAdaptiveGripChange: (Boolean) -> Unit,
+    onCopyDirectPositionChange: (CopyDirectPosition) -> Unit,
     onCheckUpdate: () -> Unit,
     onOpenTheme: () -> Unit,
     onOpenAppList: () -> Unit,
@@ -87,6 +91,7 @@ fun SettingsPage(
     val jumpNotificationModeOptions = jumpNotificationModeOptions()
     val clonedAppUserOptions = clonedAppUserOptions(clonedAppUsers)
     val context = LocalContext.current
+    var editingPosition by rememberSaveable { mutableStateOf(false) }
     var installedBrowsers by remember { mutableStateOf(emptyList<CopyDirectBrowser>()) }
     LaunchedEffect(context) {
         installedBrowsers = withContext(Dispatchers.IO) { loadCopyDirectBrowsers(context.packageManager) }
@@ -134,6 +139,29 @@ fun SettingsPage(
                     insideMargin = SettingsItemMargin,
                     onSelectedIndexChange = { onJumpNotificationModeChange(jumpNotificationModeOptions[it].value) },
                 )
+                if (jumpNotificationMode == JumpNotificationMode.SystemCopy) {
+                    SwitchAction(
+                        icon = MiuixIcons.Unpin,
+                        title = stringResource(R.string.copy_direct_fixed_position),
+                        summary = stringResource(R.string.copy_direct_fixed_position_summary),
+                        checked = copyDirectPosition.enabled,
+                        onCheckedChange = {
+                            if (copyDirectPosition.enabled) {
+                                onCopyDirectPositionChange(copyDirectPosition.copy(enabled = false))
+                            } else {
+                                editingPosition = true
+                            }
+                        },
+                    )
+                    if (copyDirectPosition.enabled) {
+                        SettingsActionWithArrow(
+                            icon = MiuixIcons.Unpin,
+                            title = stringResource(R.string.copy_direct_adjust_position),
+                            summary = stringResource(R.string.copy_direct_position_hint),
+                            onClick = { editingPosition = true },
+                        )
+                    }
+                }
                 OverlayDropdownPreference(
                     title = stringResource(R.string.copy_direct_browser),
                     summary = stringResource(R.string.copy_direct_browser_summary),
@@ -221,6 +249,17 @@ fun SettingsPage(
                 )
             }
         }
+    }
+    if (editingPosition) {
+        CopyDirectPositionOverlay(
+            initialPosition = copyDirectPosition,
+            browserPackage = copyDirectBrowserPackage,
+            onDismiss = { editingPosition = false },
+            onSave = {
+                onCopyDirectPositionChange(it)
+                editingPosition = false
+            },
+        )
     }
 }
 

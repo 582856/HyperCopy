@@ -1,3 +1,5 @@
+[下载最新版本](https://codeberg.org/jianchen/HyperCopy/releases/latest) · [完整更新记录](CHANGELOG.md)
+
 <div align="center">
 
 <img src="https://github.com/user-attachments/assets/3eb5e54f-0dee-4368-86fe-16bd94615f07" width="120" height="120" style="border-radius: 24px;" alt="HyperIsland Icon"/>
@@ -6,8 +8,7 @@
 
 **An Android link-jump enhancement module that opens the target app right after copying**
 
-[![GitHub Release](https://img.shields.io/github/v/release/1812z/HyperCopy?style=flat-square&logo=github&color=black)](https://github.com/1812z/HyperCopy/releases)
-![Downloads](https://img.shields.io/github/downloads/1812z/HyperCopy/total?style=flat-square)
+[![Codeberg Release](https://img.shields.io/badge/Codeberg-Release-2185D0?style=flat-square&logo=codeberg)](https://codeberg.org/jianchen/HyperCopy/releases/latest)
 [![Platform](https://img.shields.io/badge/Platform-Android-green?style=flat-square&logo=android)](https://android.com)
 [![LSPosed](https://img.shields.io/badge/Framework-LSPosed-blueviolet?style=flat-square)](https://github.com/LSPosed/LSPosed)
 [![Shizuku](https://img.shields.io/badge/Support-Shizuku-2196F3?style=flat-square)](https://shizuku.rikka.app/)
@@ -120,15 +121,9 @@ gradle assembleRelease
 
 ---
 
-## Star History
+## Repository
 
-<a href="https://www.star-history.com/?repos=1812z%2FHyperCopy&type=date&legend=top-left">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/image?repos=1812z/HyperCopy&type=date&theme=dark&legend=top-left" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/image?repos=1812z/HyperCopy&type=date&legend=top-left" />
-   <img alt="Star History Chart" src="https://api.star-history.com/image?repos=1812z/HyperCopy&type=date&legend=top-left" />
- </picture>
-</a>
+[Codeberg · jianchen/HyperCopy](https://codeberg.org/jianchen/HyperCopy)
 
 ---
 
@@ -140,6 +135,6 @@ The license file is not available yet. Issues and PRs are welcome.
 
 Made with ❤️ for Android users
 
-[![Star History](https://img.shields.io/github/stars/1812z/HyperCopy?style=social)](https://github.com/1812z/HyperCopy)
+[Codeberg repository](https://codeberg.org/jianchen/HyperCopy)
 
 </div>
